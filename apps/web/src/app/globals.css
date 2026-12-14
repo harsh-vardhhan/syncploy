@@ -4,26 +4,47 @@
 
 :root {
   --background: 255 255 255;
-  --foreground: 15 23 42;
-  --surface: 248 250 252;
-  --surface-hover: 241 245 249;
-  --border: 226 232 240;
+  --foreground: 40 40 40;
+  --surface: 243 243 242;
+  --surface-hover: 234 234 232;
+  --border: 229 229 227;
+  --muted: 103 103 103;
+  --subtle: 150 150 150;
 }
 
 .dark {
-  --background: 9 10 15;
-  --foreground: 237 237 237;
-  --surface: 18 20 28;
-  --surface-hover: 26 29 40;
-  --border: 35 39 54;
+  --background: 11 12 14;
+  --foreground: 240 240 238;
+  --surface: 26 27 31;
+  --surface-hover: 36 37 43;
+  --border: 42 43 49;
+  --muted: 162 162 158;
+  --subtle: 115 115 112;
 }
 
 body {
   color: rgb(var(--foreground));
   background-color: rgb(var(--background));
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   overflow-x: hidden;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 36s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Custom scrollbars */

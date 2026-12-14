@@ -1,50 +1,165 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  Copy,
-  Check,
-  Shield,
-  Zap,
-  RefreshCw,
-  Bot,
-  Lock,
-  Flame,
-} from "lucide-react";
+import { Check, Copy, ChevronRight } from "lucide-react";
 
-function RunawayLiveTicker() {
-  const [bill, setBill] = useState(14820.5);
+type HeroMode = "safe" | "loop";
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setBill((prev) =>
-        prev > 88000 ? 14820.5 : prev + Math.floor(Math.random() * 85 + 25)
-      );
-    }, 160);
-    return () => clearInterval(interval);
-  }, []);
+const ECOSYSTEM_ITEMS = [
+  "Claude Code",
+  "Cursor",
+  "Antigravity",
+  "AWS Lambda",
+  "DynamoDB",
+  "SQS + DLQ",
+  "CloudFormation",
+  "llms.txt",
+];
+
+function ConstructTopologySvg({ mode }: { mode: HeroMode }) {
+  const isLoop = mode === "loop";
 
   return (
-    <span>
-      ${bill.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-    </span>
+    <svg
+      viewBox="0 0 420 220"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-full h-auto"
+      role="img"
+      aria-label={
+        isLoop
+          ? "Compiler graph showing blocked recursive stream loop"
+          : "Verified acyclic AWS construct topology graph"
+      }
+    >
+      {/* Acyclic edges */}
+      <line
+        x1="88"
+        y1="66"
+        x2="206"
+        y2="66"
+        stroke={isLoop ? "#D4D4D1" : "#0387E7"}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <line
+        x1="214"
+        y1="66"
+        x2="332"
+        y2="66"
+        stroke={isLoop ? "#D4D4D1" : "#0E9972"}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {/* Downward edge from api to budget */}
+      <line
+        x1="88"
+        y1="66"
+        x2="88"
+        y2="152"
+        stroke="#FFCE52"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      {/* Budget guard line across */}
+      <line
+        x1="88"
+        y1="152"
+        x2="210"
+        y2="152"
+        stroke="#D4D4D1"
+        strokeWidth="1.5"
+        strokeDasharray="4 4"
+      />
+      <line
+        x1="210"
+        y1="152"
+        x2="332"
+        y2="66"
+        stroke="#D4D4D1"
+        strokeWidth="1.5"
+        strokeDasharray="4 4"
+      />
+
+      {/* Stream worker node & cyclic edge when simulating agent mistake */}
+      <line
+        x1="332"
+        y1="66"
+        x2="332"
+        y2="152"
+        stroke={isLoop ? "#EF402C" : "#0387E7"}
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+
+      {isLoop && (
+        <path
+          d="M 322 152 C 276 190, 276 105, 322 72"
+          stroke="#EF402C"
+          strokeWidth="2"
+          strokeDasharray="4 3"
+          fill="none"
+        />
+      )}
+
+      {/* Nodes */}
+      {[
+        { x: 88, y: 66, label: "api()", sub: isLoop ? "uncapped!" : "cap: 5", alert: isLoop },
+        { x: 210, y: 66, label: "queue()", sub: "180s + DLQ", alert: false },
+        { x: 332, y: 66, label: "table()", sub: "DynamoDB", alert: isLoop },
+        { x: 88, y: 152, label: "budget()", sub: "$25 / mo", alert: false },
+        {
+          x: 332,
+          y: 152,
+          label: isLoop ? "onStream()" : "bucket()",
+          sub: isLoop ? "mutates table()" : "7d abort",
+          alert: isLoop,
+        },
+      ].map((node) => (
+        <g key={node.label}>
+          {node.alert && (
+            <circle cx={node.x} cy={node.y} r="13" fill="#EF402C" fillOpacity="0.12" />
+          )}
+          <circle
+            cx={node.x}
+            cy={node.y}
+            r="7"
+            className={
+              node.alert
+                ? "fill-[#EF402C] stroke-white dark:stroke-[#0B0C0E]"
+                : "fill-[#D4D4D1] stroke-white dark:fill-[#3A3C44] dark:stroke-[#0B0C0E]"
+            }
+            strokeWidth="2.2"
+          />
+          <text
+            x={node.x}
+            y={node.y < 100 ? node.y - 24 : node.y + 24}
+            textAnchor="middle"
+            className={`font-mono text-[11px] font-medium ${
+              node.alert ? "fill-[#EF402C]" : "fill-foreground"
+            }`}
+          >
+            {node.label}
+          </text>
+          <text
+            x={node.x}
+            y={node.y < 100 ? node.y - 12 : node.y + 36}
+            textAnchor="middle"
+            className="font-mono text-[9.5px] fill-subtle"
+          >
+            {node.sub}
+          </text>
+        </g>
+      ))}
+    </svg>
   );
 }
 
 export function Hero() {
+  const [mode, setMode] = useState<HeroMode>("safe");
   const [copied, setCopied] = useState(false);
-  const [activeScenario, setActiveScenario] = useState<"standard" | "syncploy">("standard");
   const installCmd = "bun add @syncploy/sdk";
-
-  // Silky smooth card shuffle transition: automatically alternates active card in depth deck
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveScenario((prev) => (prev === "standard" ? "syncploy" : "standard"));
-    }, 4500);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(installCmd);
@@ -53,335 +168,207 @@ export function Hero() {
   };
 
   return (
-    <div className="relative pt-4 sm:pt-6 md:pt-8 pb-12 md:pb-16 overflow-hidden">
-      {/* Background radial gradient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-indigo-500/10 via-cyan-500/10 to-transparent dark:from-indigo-600/20 dark:via-cyan-500/10 blur-3xl pointer-events-none -z-10" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Badges Row */}
-        <div className="flex flex-wrap items-center gap-2.5 pb-6">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-rose-300 dark:border-rose-500/30 bg-rose-50/80 dark:bg-rose-950/30 text-xs font-semibold text-rose-800 dark:text-rose-300 shadow-sm">
-            <Shield className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400" />
-            <span>Runaway Bill Protection</span>
-            <span className="text-rose-400 dark:text-rose-600">&bull;</span>
-            <span className="text-slate-700 dark:text-neutral-300">Never Fear Your AWS Bill Again</span>
+    <section className="pt-12 sm:pt-20 pb-6">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Editorial Hero Header */}
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="inline-flex items-center gap-2 text-[12px] font-mono text-subtle mb-4">
+            <span>TypeScript AWS Serverless Compiler</span>
+            <span>&middot;</span>
+            <span>70 Static Safety Rules</span>
           </div>
 
-          <a
-            href="https://www.npmjs.com/package/@syncploy/sdk"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-amber-300 dark:border-amber-500/30 bg-amber-50/80 dark:bg-amber-950/30 text-xs font-semibold text-amber-800 dark:text-amber-300 shadow-sm hover:scale-105 transition-all group"
-            title="Syncploy is in Public Alpha - View @syncploy/sdk on npm"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-500" />
-            </span>
-            <span>Public Alpha (v0.1.7)</span>
-            <span className="text-amber-400 dark:text-amber-600">&bull;</span>
-            <span className="inline-flex items-center gap-1 font-mono text-[11px] text-amber-700 dark:text-amber-400">
-              <svg className="h-3 w-3 fill-[#CB3837]" viewBox="0 0 24 24" role="img"><title>npm</title><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
-              npm
-            </span>
-          </a>
+          <h1 className="font-serif font-normal text-[36px] sm:text-[48px] leading-[1.12] tracking-[-0.02em] text-foreground">
+            Build on AWS with AI,
+            <br />
+            without the 3 AM bill.
+          </h1>
 
-          <a
-            href="/llms.txt"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-sky-300 dark:border-sky-500/30 bg-sky-50/80 dark:bg-sky-950/30 text-xs font-semibold text-sky-800 dark:text-sky-300 shadow-sm hover:scale-105 transition-all group"
-            title="Official Plugin for Antigravity & Claude Code with llms.txt Standard"
-          >
-            <Bot className="h-3.5 w-3.5 text-sky-600 dark:text-sky-400" />
-            <span>Agent Plugin</span>
-            <span className="text-sky-400 dark:text-sky-600">&bull;</span>
-            <span className="font-mono text-[11px] font-bold text-sky-700 dark:text-sky-300 underline">llms.txt</span>
-          </a>
+          <p className="mt-5 text-[15px] sm:text-[16px] leading-[1.6] text-muted max-w-xl mx-auto">
+            Let Claude Code, Cursor, and Antigravity write AWS infrastructure in
+            one TypeScript file. Syncploy checks the dependency graph in under a
+            millisecond before anything deploys.
+          </p>
 
-          <Link
-            href="#showcase"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-purple-200 dark:border-purple-500/30 bg-purple-50/80 dark:bg-purple-950/30 text-xs font-semibold text-purple-700 dark:text-purple-300 shadow-sm hover:scale-105 transition-all group"
-          >
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-            </span>
-            <span>Live in Prod: $0.42/mo EHR Platform</span>
-            <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-          </Link>
-        </div>
+          {/* Actions Row */}
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
+            <Link
+              href="/docs"
+              className="inline-flex items-center justify-center px-6 py-2.5 rounded-full bg-surface hover:bg-surface-hover text-foreground text-[14px] font-medium transition-colors"
+            >
+              Get started
+            </Link>
 
-        {/* 2-Column First-Fold Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-          {/* Left Column: Headlines, CTAs, Agent Specs */}
-          <div className="lg:col-span-7 space-y-6 text-left">
-            <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-[#151926] border border-slate-200 dark:border-[#262C40] text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 shadow-xs">
-                <span className="text-indigo-600 dark:text-indigo-400 font-bold">AI-NATIVE CLOUD COMPILER</span>
-                <span className="text-slate-400 dark:text-slate-600">&bull;</span>
-                <span>BUILT FOR CODING AGENTS</span>
-              </div>
-
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white leading-[1.06]">
-                Build on AWS with AI. <br />
-                <span className="bg-gradient-to-r from-rose-600 via-indigo-600 to-emerald-600 dark:from-rose-400 dark:via-indigo-400 dark:to-emerald-400 bg-clip-text text-transparent">
-                  Sleep Through the Night.
-                </span>
-              </h1>
-            </div>
-
-            <p className="text-base sm:text-lg text-slate-600 dark:text-neutral-400 leading-relaxed max-w-2xl">
-              Let Claude Code, Cursor, and Antigravity ship production backends directly on AWS without fear of runaway bills. Syncploy gives your AI coding agents <strong className="text-slate-900 dark:text-white font-semibold">compile-time safety rails</strong>—statically eliminating infinite loops, unreserved concurrency bills, and hallucinated IAM permissions before deploy.
-            </p>
-
-            {/* CTA Buttons & Installation Pill */}
-            <div className="space-y-3.5 pt-1">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <Link
-                  href="/docs"
-                  className="flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 text-white font-semibold shadow-lg shadow-indigo-600/30 hover:brightness-110 transition-all text-sm"
-                >
-                  <span>Start Building</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Link>
-
-                <button
-                  onClick={handleCopy}
-                  className="flex items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 dark:border-[#232736] bg-white dark:bg-[#12141C] hover:bg-slate-50 dark:hover:bg-[#1A1D28] font-mono text-xs sm:text-sm text-slate-800 dark:text-neutral-300 transition-colors shadow-sm"
-                >
-                  <span className="text-indigo-600 dark:text-indigo-400 font-bold">$</span>
-                  <span className="font-medium">{installCmd}</span>
-                  <span className="p-1 rounded bg-slate-100 dark:bg-[#1F2433] text-slate-600 dark:text-neutral-400">
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                  </span>
-                </button>
-              </div>
-
-              <a
-                href="https://www.npmjs.com/package/@syncploy/sdk"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-mono text-slate-500 dark:text-neutral-400 hover:text-slate-900 dark:hover:text-white transition-colors"
-              >
-                <svg className="h-3.5 w-3.5 fill-[#CB3837] shrink-0" viewBox="0 0 24 24" role="img"><title>npm</title><path d="M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z"/></svg>
-                <span>Verified npm release: <span className="underline decoration-slate-400 dark:decoration-neutral-600 font-semibold text-slate-700 dark:text-neutral-300">@syncploy/sdk</span> (v0.1.7)</span>
-              </a>
-
-              {/* AI Coding Agent Callout */}
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-neutral-400 pt-1">
-                <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-neutral-300">
-                  <Bot className="h-3.5 w-3.5 text-indigo-500" /> AI Agent Ready:
-                </span>
-                <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-100 dark:bg-[#1A1D28] border border-slate-200 dark:border-[#232736] text-slate-700 dark:text-neutral-300">
-                  Antigravity Plugin
-                </span>
-                <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-100 dark:bg-[#1A1D28] border border-slate-200 dark:border-[#232736] text-slate-700 dark:text-neutral-300">
-                  Claude Code
-                </span>
-                <span className="px-2 py-0.5 rounded-md font-mono text-[11px] bg-slate-100 dark:bg-[#1A1D28] border border-slate-200 dark:border-[#232736] text-slate-700 dark:text-neutral-300">
-                  Cursor
-                </span>
-                <a
-                  href="/llms.txt"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-mono text-[11px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold"
-                >
-                  /llms.txt &rarr;
-                </a>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Buttery-Smooth Depth Deck Card Shuffle (Hardware-Accelerated 60fps) */}
-          <div className="lg:col-span-5 flex flex-col items-center justify-center pt-8 lg:pt-0">
-            {/* Scenario Indicator Pills */}
-            <div className="w-full max-w-[420px] flex items-center justify-center gap-2 mb-3 text-xs">
-              <button
-                type="button"
-                onClick={() => setActiveScenario("standard")}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold text-xs transition-all ${
-                  activeScenario === "standard"
-                    ? "bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30 shadow-xs scale-105"
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 border border-transparent"
-                }`}
-              >
-                <Flame className="h-3.5 w-3.5 text-rose-500 animate-pulse" />
-                <span>Standard AWS (The Risk)</span>
-              </button>
-
-              <span className="text-slate-300 dark:text-slate-600">&bull;</span>
-
-              <button
-                type="button"
-                onClick={() => setActiveScenario("syncploy")}
-                className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-bold text-xs transition-all ${
-                  activeScenario === "syncploy"
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 shadow-xs scale-105"
-                    : "text-slate-500 hover:text-slate-800 dark:hover:text-slate-300 border border-transparent"
-                }`}
-              >
-                <Shield className="h-3.5 w-3.5 text-emerald-500" />
-                <span>With Syncploy (Vault Locked)</span>
-              </button>
-            </div>
-
-            {/* Depth Deck Container with Fixed Boundary to Prevent Any Layout Shift */}
-            <div className="relative w-full max-w-[420px] h-[255px] sm:h-[265px] mx-auto select-none">
-              {/* Card 1: Standard AWS (The Risk) */}
-              <div
-                onClick={() => setActiveScenario("standard")}
-                className={`absolute inset-x-0 top-0 rounded-2xl p-5 sm:p-6 border text-white transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer will-change-transform ${
-                  activeScenario === "standard"
-                    ? "z-20 translate-x-0 translate-y-0 scale-100 rotate-0 opacity-100 bg-gradient-to-tr from-rose-950 via-slate-900 to-rose-950 border-rose-400 dark:border-rose-500/80 shadow-2xl shadow-rose-600/30 ring-1 ring-rose-500/40"
-                    : "z-10 translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-5 scale-[0.96] rotate-2 opacity-85 hover:opacity-100 bg-gradient-to-tr from-rose-950/95 via-slate-900/90 to-rose-950/95 border-rose-500/40 shadow-xl ring-1 ring-rose-500/20"
-                }`}
-              >
-                {/* Header & Chip */}
-                <div className="relative flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-7 rounded-md bg-rose-500/20 border border-rose-400/60 flex items-center justify-center shadow-xs">
-                      <Flame className="h-4 w-4 text-rose-400 animate-pulse" />
-                    </div>
-                    <span className="text-[10px] font-mono tracking-widest text-rose-300 uppercase font-bold">
-                      UNCAPPED RISK
-                    </span>
-                  </div>
-                  <div className="font-mono text-xs font-bold text-rose-200 flex items-center gap-1.5">
-                    <span>AWS CLOUD</span>
-                    <Flame className="h-4 w-4 text-rose-400 animate-bounce" />
-                  </div>
-                </div>
-
-                {/* Runaway Spend Ticker */}
-                <div className="relative space-y-1 mb-5 text-left">
-                  <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center justify-between">
-                    <span>Runaway Live Spend</span>
-                    <span className="text-[10px] font-mono text-rose-400 font-bold animate-pulse">+$148.00 / min</span>
-                  </div>
-                  <div className="font-mono text-3xl sm:text-4xl font-black text-rose-400 tracking-tight animate-pulse">
-                    <RunawayLiveTicker />
-                    <span className="text-xs font-mono font-normal text-slate-400 ml-2">USD</span>
-                  </div>
-                </div>
-
-                {/* Card Footer */}
-                <div className="relative flex items-center justify-between text-[11px] font-mono text-slate-300 pt-2 border-t border-white/10 text-left">
-                  <div>
-                    <span className="text-[9px] block text-slate-400 uppercase tracking-wider">Cardholder</span>
-                    <span className="text-white font-semibold">DEV ACCOUNT #9482</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[9px] block text-slate-400 uppercase tracking-wider">Limit Status</span>
-                    <span className="font-bold text-rose-400 animate-pulse">
-                      CRITICAL: UNBOUNDED
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Card 2: With Syncploy (Vault Locked) */}
-              <div
-                onClick={() => setActiveScenario("syncploy")}
-                className={`absolute inset-x-0 top-0 rounded-2xl p-5 sm:p-6 border text-white transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] cursor-pointer will-change-transform ${
-                  activeScenario === "syncploy"
-                    ? "z-20 translate-x-0 translate-y-0 scale-100 rotate-0 opacity-100 bg-gradient-to-tr from-slate-900 via-emerald-950 to-slate-900 border-emerald-400 dark:border-cyan-500/80 shadow-2xl shadow-emerald-500/25 ring-1 ring-emerald-500/50"
-                    : "z-10 translate-x-4 translate-y-4 sm:translate-x-6 sm:translate-y-5 scale-[0.96] rotate-2 opacity-85 hover:opacity-100 bg-gradient-to-tr from-slate-900/95 via-emerald-950/90 to-slate-900/95 border-emerald-500/40 shadow-xl ring-1 ring-emerald-500/20"
-                }`}
-              >
-                {/* Ambient Card Gloss */}
-                <div className="absolute inset-0 rounded-2xl bg-gradient-to-br from-white/10 via-transparent to-transparent pointer-events-none" />
-
-                {/* Header & Chip */}
-                <div className="relative flex items-center justify-between mb-5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-7 rounded-md bg-amber-400/90 border border-amber-300 flex items-center justify-center shadow-xs">
-                      <div className="w-5 h-4 border border-amber-600/60 rounded-xs bg-amber-400/40" />
-                    </div>
-                    <span className="text-[10px] font-mono tracking-widest text-emerald-300 uppercase font-bold">
-                      AI-GUARDED &bull; BUDGET PROTECTED
-                    </span>
-                  </div>
-                  <div className="font-mono text-xs font-bold text-slate-200 flex items-center gap-1.5">
-                    <span>AWS CLOUD</span>
-                    <Lock className="h-4 w-4 text-emerald-400" />
-                  </div>
-                </div>
-
-                {/* Hard-Capped Spend */}
-                <div className="relative space-y-1 mb-5 text-left">
-                  <div className="text-[10px] font-mono text-slate-300 uppercase tracking-widest flex items-center justify-between">
-                    <span>Month-To-Date Spend</span>
-                    <span className="text-[10px] font-mono text-emerald-400 font-bold">$0.00 / idle</span>
-                  </div>
-                  <div className="font-mono text-3xl sm:text-4xl font-black text-emerald-400 tracking-tight">
-                    $0.42
-                    <span className="text-xs font-mono font-normal text-slate-400 ml-2">USD</span>
-                  </div>
-                </div>
-
-                {/* Card Footer */}
-                <div className="relative flex items-center justify-between text-[11px] font-mono text-slate-300 pt-2 border-t border-white/10 text-left">
-                  <div>
-                    <span className="text-[9px] block text-slate-400 uppercase tracking-wider">Cardholder</span>
-                    <span className="text-white font-semibold">DEV ACCOUNT #9482</span>
-                  </div>
-                  <div className="text-right">
-                    <span className="text-[9px] block text-slate-400 uppercase tracking-wider">Limit Status</span>
-                    <span className="font-bold text-cyan-400">
-                      VAULT SEALED (MAX $4.80)
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Dynamic Explanatory Caption that syncs with current side */}
-            <div className="mt-5 text-center text-xs font-mono h-8 flex items-center justify-center">
-              {activeScenario === "syncploy" ? (
-                <span className="text-emerald-700 dark:text-emerald-400 font-semibold inline-flex items-center justify-center gap-1.5 transition-all">
-                  <Shield className="h-3.5 w-3.5 shrink-0" />
-                  <span>With Syncploy: Agent recursion loops blocked &amp; concurrency capped at $4.80 max.</span>
-                </span>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full border border-border text-[13px] font-mono text-muted hover:text-foreground hover:border-subtle/60 transition-colors"
+              title="Copy install command"
+            >
+              <span className="text-subtle">$</span>
+              <span>{installCmd}</span>
+              {copied ? (
+                <Check className="h-3.5 w-3.5 text-emerald" />
               ) : (
-                <span className="text-rose-600 dark:text-rose-400 font-semibold inline-flex items-center justify-center gap-1.5 transition-all">
-                  <Flame className="h-3.5 w-3.5 shrink-0" />
-                  <span>Unguided AI: Uncapped Lambda loops &amp; missing DLQs can drain bank limits overnight.</span>
-                </span>
+                <Copy className="h-3.5 w-3.5 text-subtle" />
               )}
-            </div>
+            </button>
+
+            <Link
+              href="/live"
+              className="inline-flex items-center gap-1.5 text-[14px] text-muted hover:text-foreground transition-colors group"
+            >
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald" />
+              <span>Live EHR ($0.42/mo)</span>
+              <ChevronRight className="h-3.5 w-3.5 text-subtle group-hover:translate-x-0.5 transition-transform" />
+            </Link>
           </div>
         </div>
 
-        {/* Highlights Row */}
-        <div className="pt-10 sm:pt-14 grid grid-cols-2 md:grid-cols-4 gap-4 w-full text-left">
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#232736] bg-white dark:bg-[#12141C] shadow-sm">
-            <div className="text-emerald-600 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5 mb-1">
-              <Shield className="h-3.5 w-3.5" /> Infinite Loop Shield
+        {/* Original Syncploy Centerpiece: Interactive app.ts -> Verified Graph */}
+        <div className="mt-12 sm:mt-14 max-w-4xl mx-auto rounded-[10px] border border-border bg-background overflow-hidden">
+          {/* Top Bar */}
+          <div className="px-4 sm:px-6 py-3 border-b border-border flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2 text-[12px] font-mono text-muted">
+              <span className="text-foreground font-medium">app.ts</span>
+              <span className="text-subtle">&rarr;</span>
+              <span>CloudFormation AST</span>
             </div>
-            <div className="text-xs text-slate-600 dark:text-neutral-400">Halts self-amplifying stream loops before your agent deploys</div>
+
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => setMode("safe")}
+                className={`px-3 py-1 rounded-full text-[12px] transition-colors ${
+                  mode === "safe"
+                    ? "bg-surface text-foreground font-medium"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                Verified build
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("loop")}
+                className={`px-3 py-1 rounded-full text-[12px] transition-colors ${
+                  mode === "loop"
+                    ? "bg-[#EF402C]/10 text-[#EF402C] font-medium"
+                    : "text-muted hover:text-foreground"
+                }`}
+              >
+                Simulate agent loop
+              </button>
+            </div>
           </div>
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#232736] bg-white dark:bg-[#12141C] shadow-sm">
-            <div className="text-purple-600 dark:text-purple-400 text-xs font-semibold flex items-center gap-1.5 mb-1">
-              <Zap className="h-3.5 w-3.5" /> $0.00 Idle Bill
+
+          {/* 2-Column Interactive Split */}
+          <div className="grid grid-cols-1 md:grid-cols-12">
+            {/* Left: Single-file TypeScript */}
+            <div className="md:col-span-7 p-5 sm:p-6 border-b md:border-b-0 md:border-r border-border text-left font-mono text-[11.5px] sm:text-[12px] leading-[1.65] text-muted overflow-x-auto">
+              <pre className="whitespace-pre">
+                <code>
+                  <span className="text-subtle">import</span>{" "}
+                  {"{ api, Table, Queue, Budget }"}{"\n"}
+                  {"  "}
+                  <span className="text-subtle">from</span>{" "}
+                  <span className="text-[#0E9972]">&quot;@syncploy/sdk&quot;</span>
+                  {";\n\n"}
+                  <span className="text-subtle">const</span> orders ={" "}
+                  <span className="text-subtle">new</span>{" "}
+                  <span className="text-foreground">Table</span>(
+                  <span className="text-[#0E9972]">&quot;orders&quot;</span>);
+                  {"\n"}
+                  <span className="text-subtle">const</span> jobs ={" "}
+                  <span className="text-subtle">new</span>{" "}
+                  <span className="text-foreground">Queue</span>(
+                  <span className="text-[#0E9972]">&quot;jobs&quot;</span>, {"{"}
+                  {"\n"}
+                  {"  "}visibilityTimeout: <span className="text-[#0155BF] dark:text-[#4CA8F5]">&quot;180s&quot;</span>
+                  {"\n"}
+                  {"}"});
+                  {"\n"}
+                  <span className="text-subtle">new</span>{" "}
+                  <span className="text-foreground">Budget</span>(
+                  <span className="text-[#0E9972]">&quot;cap&quot;</span>, {"{"} amount:{" "}
+                  <span className="text-[#0155BF] dark:text-[#4CA8F5]">25</span> {"}"});
+                  {"\n\n"}
+                  {mode === "safe" ? (
+                    <>
+                      <span className="text-subtle">export const</span> checkout ={" "}
+                      <span className="text-foreground">api</span>(
+                      {"\n"}
+                      {"  {"} concurrency: <span className="text-[#0155BF] dark:text-[#4CA8F5]">5</span> {"}"},{" "}
+                      <span className="text-subtle">async</span> (req) =&gt; {"{"}
+                      {"\n"}
+                      {"    "}
+                      <span className="text-subtle">await</span> jobs.send(req.body);
+                      {"\n"}
+                      {"    "}
+                      <span className="text-subtle">return</span> {"{ ok: true };\n"}
+                      {"  }"}
+                      {"\n"}
+                      {");"}
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-subtle">export const</span> checkout ={" "}
+                      <span className="text-foreground">api</span>(
+                      {"\n"}
+                      {"  {"} <span className="text-[#EF402C]">{"/* no cap */"}</span> {"}"}, ...
+                      {"\n"}
+                      {");\n"}
+                      <span className="text-[#EF402C]">
+                        orders.onStream(async (e) =&gt; {"{"}
+                        {"\n"}
+                        {"  "}await orders.put(e.record);
+                        {"\n"}
+                        {"}"});
+                      </span>
+                    </>
+                  )}
+                </code>
+              </pre>
             </div>
-            <div className="text-xs text-slate-600 dark:text-neutral-400">Pure serverless. Zero NAT gateways, zero idle EC2 zombies</div>
-          </div>
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#232736] bg-white dark:bg-[#12141C] shadow-sm">
-            <div className="text-cyan-700 dark:text-cyan-400 text-xs font-semibold flex items-center gap-1.5 mb-1">
-              <Lock className="h-3.5 w-3.5" /> Least-Privilege IAM
+
+            {/* Right: Verified Graph Visualization */}
+            <div className="md:col-span-5 p-5 sm:p-6 flex flex-col justify-between">
+              <ConstructTopologySvg mode={mode} />
+
+              <div className="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2 font-mono text-[11px] whitespace-nowrap">
+                {mode === "safe" ? (
+                  <>
+                    <span className="text-[#0E9972]">
+                      &#10003; 0 cycles &middot; 70 rules passed
+                    </span>
+                    <span className="text-subtle">0.4ms AST</span>
+                  </>
+                ) : (
+                  <>
+                    <span className="text-[#EF402C]">
+                      &#10006; ERR_RECURSIVE_LOOP
+                    </span>
+                    <span className="text-subtle">halted pre-deploy</span>
+                  </>
+                )}
+              </div>
             </div>
-            <div className="text-xs text-slate-600 dark:text-neutral-400">Auto-synthesized exact policies; zero hallucinated wildcards</div>
-          </div>
-          <div className="p-3.5 rounded-xl border border-slate-200 dark:border-[#232736] bg-white dark:bg-[#12141C] shadow-sm">
-            <div className="text-amber-600 dark:text-amber-400 text-xs font-semibold flex items-center gap-1.5 mb-1">
-              <Bot className="h-3.5 w-3.5" /> Single-File Simplicity
-            </div>
-            <div className="text-xs text-slate-600 dark:text-neutral-400">Infra and business logic side-by-side in one app.ts file</div>
           </div>
         </div>
       </div>
-    </div>
+
+      {/* Edge-Faded Monochrome Strip */}
+      <div className="mt-14 sm:mt-16 border-y border-border/60 py-4 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
+        <div className="flex w-max animate-marquee">
+          {[...ECOSYSTEM_ITEMS, ...ECOSYSTEM_ITEMS].map((item, idx) => (
+            <span
+              key={idx}
+              className="mx-8 sm:mx-12 text-[13px] font-medium tracking-[0.02em] text-subtle whitespace-nowrap select-none"
+            >
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

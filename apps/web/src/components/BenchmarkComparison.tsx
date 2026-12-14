@@ -1,108 +1,125 @@
 "use client";
 
 import React from "react";
-import { Check, X, Shield, AlertTriangle, DollarSign } from "lucide-react";
+import Link from "next/link";
+import { TriangleMotif } from "./LatticeArtwork";
+
+const ECONOMICS_METRICS = [
+  {
+    label: "Idle compute",
+    metric: "$0.00 / mo",
+    detail:
+      "Pure scale-to-zero AWS Lambda and DynamoDB on-demand—no idle NAT gateways or always-on containers.",
+    href: "/docs/introduction",
+  },
+  {
+    label: "Ingress & bandwidth",
+    metric: "$0.09 / GB",
+    detail:
+      "Wholesale AWS egress via direct Function URLs with zero API Gateway or PaaS bandwidth markups.",
+    href: "/docs/construct-api",
+  },
+  {
+    label: "Live EHR benchmark",
+    metric: "$0.42 / mo",
+    detail:
+      "Real 11-service HIPAA-ready backend running in AWS ap-south-1 with a $4.80 hard DDoS blast-radius cap.",
+    href: "/live",
+  },
+];
+
+const COMPARISONS = [
+  {
+    dimension: "Monthly base cost",
+    paas: "$20–$200/mo minimums",
+    rawAws: "$0 until idle NAT/EC2 leaks",
+    syncploy: "$0.00 true scale-to-zero",
+  },
+  {
+    dimension: "Bandwidth markup",
+    paas: "10×–50× ($0.15–$0.40/GB)",
+    rawAws: "$0.09/GB AWS retail",
+    syncploy: "$0.09/GB ($0 gateway tax)",
+  },
+  {
+    dimension: "DDoS & scale protection",
+    paas: "Uncapped overage bills",
+    rawAws: "1,000+ unreserved Lambdas",
+    syncploy: "Compile-time concurrency caps",
+  },
+  {
+    dimension: "Event recursion loops",
+    paas: "Unchecked at build time",
+    rawAws: "Runs until billing alert",
+    syncploy: "Halted in <1ms AST check",
+  },
+  {
+    dimension: "AI agent workflow",
+    paas: "Vendor-locked dashboards",
+    rawAws: "Multi-file CDK/YAML drift",
+    syncploy: "Single app.ts + llms.txt",
+  },
+  {
+    dimension: "Cloud ownership",
+    paas: "Proprietary runtime",
+    rawAws: "Full, high complexity",
+    syncploy: "100% vanilla CloudFormation",
+  },
+];
 
 export function BenchmarkComparison() {
-  const comparisons = [
-    {
-      dimension: "Monthly Base Cost",
-      paas: "$20 – $200/mo minimums + per-seat taxes",
-      rawAws: "$0.00 (until idle EC2/NAT gateways leak)",
-      syncploy: "$0.00 true scale-to-zero (pay only for ms used)",
-      highlight: true,
-    },
-    {
-      dimension: "Bandwidth & Gateway Markup",
-      paas: "10x – 50x markup ($0.15–$0.40/GB bandwidth)",
-      rawAws: "$0.09/GB AWS retail price",
-      syncploy: "$0.09/GB wholesale AWS ($0 gateway tax via Function URLs)",
-      highlight: true,
-    },
-    {
-      dimension: "Runaway Scale (DDoS) Protection",
-      paas: "❌ Shock overage bills ($10k+ surges with zero appeal)",
-      rawAws: "❌ Unreserved Lambdas scale to 1,000+ parallel instances",
-      syncploy: "✅ Compile-time concurrency bounds & blast radius caps",
-      highlight: true,
-    },
-    {
-      dimension: "Event-Driven Recursion Loops",
-      paas: "❌ Unchecked (continuous function re-triggering)",
-      rawAws: "❌ None (Table -> Stream -> Table runs indefinitely)",
-      syncploy: "✅ Compile-time event loop detection halts deploy in <1ms",
-      highlight: true,
-    },
-    {
-      dimension: "AI Agent Coding Experience",
-      paas: "Simple, but vendor-locked & proprietary dashboards",
-      rawAws: "High hallucination risk across complex multi-file CDK/YAML",
-      syncploy: "Single-file TypeScript. Agent self-heals from compiler diagnostics.",
-      highlight: true,
-    },
-    {
-      dimension: "Infrastructure Ownership",
-      paas: "Proprietary runtime lock-in & closed-source platforms",
-      rawAws: "Full ownership, but high operational complexity",
-      syncploy: "100% AWS ownership. Pure 1:1 CloudFormation export.",
-      highlight: false,
-    },
-  ];
-
   return (
-    <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-20 border-t border-slate-200 dark:border-[#232736]">
-      <div className="text-center space-y-4 mb-14">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-xs font-semibold text-indigo-700 dark:text-indigo-400 shadow-sm">
-          <DollarSign className="h-3.5 w-3.5" />
-          <span>The 3 Cloud Realities</span>
-        </div>
-
-        <h2 className="text-3xl sm:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
-          Choosing Your Cloud Path with AI
-        </h2>
-        <p className="text-slate-600 dark:text-neutral-400 max-w-2xl mx-auto text-base sm:text-lg">
-          Why pay 50x PaaS markups out of fear, or risk uncapped cloud liability on raw AWS, when AI can safely deploy serverless?
-        </p>
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+      <div className="mb-5">
+        <TriangleMotif />
       </div>
 
-      <div className="overflow-x-auto rounded-3xl border border-slate-200 dark:border-[#262C40] bg-white dark:bg-[#12141C] shadow-lg">
-        <table className="w-full text-left border-collapse text-sm">
+      <h2 className="font-serif font-normal text-[28px] sm:text-[34px] leading-[1.2] tracking-[-0.015em] text-center text-foreground mb-12">
+        Economics that follow your usage
+      </h2>
+
+      {/* 3-Column Hairline Economics Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 border-y border-border divide-y md:divide-y-0 md:divide-x divide-border mb-14">
+        {ECONOMICS_METRICS.map((item) => (
+          <Link
+            key={item.label}
+            href={item.href}
+            className="p-7 text-left hover:bg-surface/40 transition-colors flex flex-col justify-between gap-4"
+          >
+            <div>
+              <div className="text-[13px] text-subtle mb-3">{item.label}</div>
+              <div className="text-[28px] sm:text-[32px] font-medium tracking-tight text-foreground">
+                {item.metric}
+              </div>
+            </div>
+            <p className="text-[14px] leading-[1.55] text-muted">
+              {item.detail}
+            </p>
+          </Link>
+        ))}
+      </div>
+
+      {/* Minimalist Comparison Table */}
+      <div className="overflow-x-auto border-t border-border">
+        <table className="w-full text-left border-collapse text-[14px]">
           <thead>
-            <tr className="border-b border-slate-200 dark:border-[#262C40]">
-              <th className="p-5 font-semibold text-slate-900 dark:text-white bg-slate-50/70 dark:bg-[#151824] w-1/4">
-                Architecture Dimension
-              </th>
-              <th className="p-5 font-semibold text-slate-700 dark:text-slate-300 bg-slate-50/50 dark:bg-[#141722] w-1/4">
-                <div className="text-xs font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1">PaaS Tax</div>
-                Vercel / Supabase / Railway
-              </th>
-              <th className="p-5 font-semibold text-rose-700 dark:text-rose-400 bg-rose-50/30 dark:bg-rose-950/10 w-1/4">
-                <div className="text-xs font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-1">AI Hallucination Risk</div>
-                Raw AWS (CDK / Terraform)
-              </th>
-              <th className="p-5 font-bold text-indigo-900 dark:text-white bg-indigo-50 dark:bg-indigo-950/40 border-l border-r border-indigo-200 dark:border-indigo-500/30 w-1/4">
-                <div className="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-1">
-                  <Shield className="h-3.5 w-3.5" />
-                  AI-Guarded AWS
-                </div>
-                Syncploy
-              </th>
+            <tr className="border-b border-border text-[13px] text-subtle">
+              <th className="py-4 pr-4 font-normal">Dimension</th>
+              <th className="py-4 px-4 font-normal">PaaS</th>
+              <th className="py-4 px-4 font-normal">Raw AWS (CDK / Terraform)</th>
+              <th className="py-4 pl-4 font-medium text-foreground">Syncploy</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200 dark:divide-[#202434]">
-            {comparisons.map((c, i) => (
-              <tr key={i} className="hover:bg-slate-50/60 dark:hover:bg-[#161924] transition-colors">
-                <td className="p-5 font-semibold text-slate-900 dark:text-white bg-slate-50/30 dark:bg-[#141722]/50">
-                  {c.dimension}
+          <tbody className="divide-y divide-border">
+            {COMPARISONS.map((row) => (
+              <tr key={row.dimension} className="hover:bg-surface/30 transition-colors">
+                <td className="py-4 pr-4 font-medium text-foreground whitespace-nowrap">
+                  {row.dimension}
                 </td>
-                <td className="p-5 text-slate-600 dark:text-slate-400 leading-relaxed">
-                  {c.paas}
-                </td>
-                <td className="p-5 text-slate-700 dark:text-slate-300 leading-relaxed bg-rose-50/10 dark:bg-rose-950/5">
-                  {c.rawAws}
-                </td>
-                <td className="p-5 font-medium text-slate-900 dark:text-emerald-300 bg-indigo-50/50 dark:bg-indigo-950/30 border-l border-r border-indigo-200 dark:border-indigo-500/30 leading-relaxed">
-                  {c.syncploy}
+                <td className="py-4 px-4 text-muted">{row.paas}</td>
+                <td className="py-4 px-4 text-muted">{row.rawAws}</td>
+                <td className="py-4 pl-4 text-foreground font-medium">
+                  {row.syncploy}
                 </td>
               </tr>
             ))}
