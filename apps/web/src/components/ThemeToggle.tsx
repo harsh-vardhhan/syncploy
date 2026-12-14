@@ -40,7 +40,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
 
   if (!mounted) {
     return (
-      <div className={`w-9 h-9 rounded-lg border border-border bg-surface ${className}`} />
+      <div className={`w-8 h-8 rounded-full ${className}`} />
     );
   }
 
@@ -90,17 +90,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         aria-label={getTitle()}
         aria-haspopup="menu"
         aria-expanded={isOpen}
-        className="relative flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface text-foreground hover:bg-surface-hover hover:border-indigo-500/40 transition-all focus:outline-none focus:ring-2 focus:ring-indigo-500/50"
+        className="relative flex h-8 w-8 items-center justify-center rounded-full text-muted hover:text-foreground hover:bg-surface transition-colors focus:outline-none"
       >
         {currentIcon}
-
-        {/* Small badge dot if in system auto-detect mode */}
-        {theme === "system" && (
-          <span
-            className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-indigo-500 ring-2 ring-surface"
-            title="Automatically following OS appearance"
-          />
-        )}
       </button>
 
       {/* Floating Theme Selection Menu */}
@@ -108,9 +100,9 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         <div
           role="menu"
           aria-orientation="vertical"
-          className="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 dark:border-[#232736] bg-white/95 dark:bg-[#12141C]/95 backdrop-blur-md p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/50 z-50 animate-in fade-in zoom-in-95 duration-100"
+          className="absolute right-0 mt-2 w-52 rounded-xl border border-border bg-background/95 backdrop-blur-md p-1.5 shadow-lg z-50"
         >
-          <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-slate-400 dark:text-neutral-500 font-semibold border-b border-slate-100 dark:border-slate-800/60 mb-1">
+          <div className="px-2.5 py-1.5 text-[10px] font-mono uppercase tracking-wider text-subtle font-medium border-b border-border mb-1">
             Appearance
           </div>
 
@@ -127,8 +119,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
                   }}
                   className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs transition-colors text-left ${
                     isSelected
-                      ? "bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 font-medium"
-                      : "text-slate-700 dark:text-neutral-300 hover:bg-slate-100 dark:hover:bg-[#1A1D28]"
+                      ? "bg-surface text-foreground font-medium"
+                      : "text-muted hover:text-foreground hover:bg-surface/60"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
