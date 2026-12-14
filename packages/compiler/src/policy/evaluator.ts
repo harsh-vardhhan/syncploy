@@ -49,8 +49,10 @@ export function evaluateDeployPolicy(
     if (isWildcardResource) {
       // Find if generated policy scopes this service to exact ARNs
       const svc = actions[0]?.split(":")[0];
-      // ecr:GetAuthorizationToken legitimately requires '*' by AWS IAM rules
-      if (svc && svc !== "ecr" && svc !== "sts" && svc !== "cloudfront") {
+      // ecr:GetAuthorizationToken and logs:DescribeLogGroups legitimately require '*' by AWS IAM rules
+      const isLogGroupDescribeOnly =
+        actions.length > 0 && actions.every((a) => a === "logs:DescribeLogGroups");
+      if (svc && svc !== "ecr" && svc !== "sts" && svc !== "cloudfront" && !isLogGroupDescribeOnly) {
         const matchingGenStmt = generated.Statement.find((gs) =>
           gs.Action.some((ga) => ga.startsWith(`${svc}:`))
         );

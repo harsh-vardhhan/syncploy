@@ -268,7 +268,7 @@ describe("@syncploy/compiler - Least-Privilege Deploy Policy Generator", () => {
 
       const logsDescribeStmt = policy.Statement.find((s) => s.Sid === "CloudWatchLogsDescribe");
       expect(logsDescribeStmt?.Action).toEqual(["logs:DescribeLogGroups"]);
-      expect(logsDescribeStmt?.Resource).toEqual(["arn:aws:logs:ap-south-1:123456789012:log-group:*"]);
+      expect(logsDescribeStmt?.Resource).toBe("*");
 
       const logsStmt = policy.Statement.find((s) => s.Sid === "CloudWatchLogsManagement");
       expect(logsStmt?.Action).toContain("logs:ListTagsForResource");

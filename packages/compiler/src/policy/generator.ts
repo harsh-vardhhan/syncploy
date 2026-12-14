@@ -512,11 +512,12 @@ export function generateDeployPolicy(
   // 9. CloudWatch Logs (for Lambda log groups)
   const logGroupEntries = byType.get("AWS::Logs::LogGroup") || [];
   if (logGroupEntries.length > 0 || (!hasTemplateResources && hasLambdas)) {
+    // DescribeLogGroups does not support resource-level permissions in AWS IAM and strictly requires '*'
     statements.push({
       Sid: "CloudWatchLogsDescribe",
       Effect: "Allow",
       Action: ["logs:DescribeLogGroups"],
-      Resource: [`arn:aws:logs:${region}:${accountId}:log-group:*`],
+      Resource: "*",
     });
 
     const logActions = [
